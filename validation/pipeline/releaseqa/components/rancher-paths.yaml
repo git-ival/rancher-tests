@@ -1,0 +1,327 @@
+# Maps rancher/rancher repository paths to release QA component IDs.
+# Ordered: the first entry with a matching glob wins; unmatched paths are "unclassified".
+# Globs: "**" spans directories, "*" and "?" match within one path segment.
+# Seeded from the rancher/rancher v2.14.x tree. Keep specific entries above broad ones.
+
+# Dependency files first so nested go.mod/go.sum under pkg/apis or pkg/client are not api-types.
+- component: build-release
+  paths:
+    - "**/go.mod"
+    - "**/go.sum"
+
+# Shared API definitions and generated clients.
+- component: api-types
+  paths:
+    - pkg/apis/**
+    - pkg/crds/**
+    - pkg/generated/**
+
+- component: kdm
+  paths:
+    - pkg/kontainerdrivermetadata/**
+    - pkg/channelserver/**
+    - channels.yaml
+
+- component: hosted-providers
+  paths:
+    - pkg/controllers/management/aks/**
+    - pkg/controllers/management/alibaba/**
+    - pkg/controllers/management/eks/**
+    - pkg/controllers/management/gke/**
+    - pkg/controllers/management/clusteroperator/**
+    - pkg/controllers/management/clusterupstreamrefresher/**
+    - pkg/controllers/management/drivers/kontainerdriver/**
+    - pkg/controllers/management/drivers/kontainer_driver.go
+    - pkg/controllers/dashboard/hostedcluster/**
+    - pkg/api/norman/customization/aks/**
+    - pkg/api/norman/customization/alibaba/**
+    - pkg/api/norman/customization/gke/**
+    - pkg/api/norman/customization/kontainerdriver/**
+    - pkg/kontainer-engine/**
+    - pkg/kontainerdriver/**
+    - pkg/data/management/kev2_*
+    - pkg/data/management/kontainerdriver_data*
+
+- component: node-drivers
+  paths:
+    - pkg/controllers/management/drivers/**
+    - pkg/controllers/nodedriver/**
+    - pkg/controllers/management/node/**
+    - pkg/api/norman/customization/vsphere/**
+    - pkg/data/management/machinedriver_data*
+    - pkg/nodeconfig/**
+
+- component: etcd-snapshot
+  paths:
+    - pkg/controllers/capr/etcdmgmt/**
+    - pkg/capr/planner/etcd*
+    - pkg/capr/planner/s3args.go
+    - pkg/controllers/managementuser/snapshotbackpopulate/**
+    - pkg/api/norman/customization/etcdbackup/**
+
+- component: certificates
+  paths:
+    - pkg/capr/planner/certificaterotation*
+    - pkg/capr/planner/encryptionkeyrotation*
+    - pkg/controllers/management/certsexpiration/**
+    - pkg/controllers/managementuser/cavalidator/**
+    - pkg/api/norman/store/cert/**
+    - pkg/ext/certs*
+    - pkg/cert/**
+    - pkg/cacerts/**
+    - pkg/rkecerts/**
+    - pkg/tls/**
+
+- component: fleet
+  paths:
+    - pkg/fleet/**
+    - pkg/controllers/provisioningv2/fleetcluster/**
+    - pkg/controllers/provisioningv2/fleetworkspace/**
+    - pkg/controllers/dashboard/fleetcharts/**
+    - pkg/data/dashboard/fleet.go
+
+- component: scc
+  paths:
+    - pkg/scc/**
+
+- component: integrations
+  paths:
+    - pkg/controllers/dashboard/cspadaptercharts/**
+    - pkg/controllers/provisioningv2/harvestercleanup/**
+    - pkg/api/steve/github/**
+    - pkg/api/steve/supportconfigs/**
+    - pkg/controllers/management/secretmigrator/harvester*
+
+- component: upgrade
+  paths:
+    - pkg/controllers/management/k3sbasedupgrade/**
+    - pkg/controllers/management/secretmigrator/**
+    - pkg/rancher/migrations*
+
+- component: monitoring-observability
+  paths:
+    - pkg/monitoring/**
+    - pkg/metrics/**
+    - pkg/telemetry/**
+    - pkg/controllers/auditlog/**
+    - pkg/auth/audit/**
+    - pkg/logserver/**
+
+- component: rbac
+  paths:
+    - pkg/rbac/**
+    - pkg/controllers/management/rbac/**
+    - pkg/controllers/management/authprovisioningv2/**
+    - pkg/controllers/management/auth/crtb*
+    - pkg/controllers/management/auth/prtb*
+    - pkg/controllers/management/auth/role_template*
+    - pkg/controllers/management/auth/roletemplates/**
+    - pkg/controllers/management/auth/globalroles/**
+    - pkg/controllers/management/auth/project_cluster/**
+    - pkg/controllers/managementuser/rbac/**
+    - pkg/controllers/managementuser/machinerole/**
+    - pkg/api/norman/customization/globalrole/**
+    - pkg/api/norman/customization/globalrolebinding/**
+    - pkg/api/norman/customization/roletemplate/**
+    - pkg/api/norman/customization/roletemplatebinding/**
+    - pkg/api/norman/store/globalrole/**
+    - pkg/api/norman/store/globalrolebindings/**
+    - pkg/api/norman/store/roletemplate/**
+    - pkg/data/management/role*
+    - pkg/data/management/bindings_cleanup*
+    - pkg/data/dashboard/rbac.go
+    - pkg/systemaccount/**
+
+- component: auth
+  paths:
+    - pkg/auth/**
+    - pkg/oidc/**
+    - pkg/user/**
+    - pkg/impersonation/**
+    - pkg/serviceaccounttoken/**
+    - pkg/systemtokens/**
+    - pkg/encryptedstore/**
+    - pkg/kubeconfig/**
+    - pkg/controllers/management/auth/**
+    - pkg/controllers/management/oidcprovider/**
+    - pkg/controllers/managementuser/clusterauthtoken/**
+    - pkg/controllers/managementapi/samlconfig/**
+    - pkg/api/norman/customization/authn/**
+    - pkg/api/norman/store/userscope/**
+    - pkg/ext/stores/tokens/**
+    - pkg/ext/stores/kubeconfig/**
+    - pkg/ext/stores/passwordchangerequest/**
+    - pkg/ext/stores/selfuser/**
+    - pkg/ext/stores/useractivity/**
+    - pkg/ext/stores/groupmembershiprefreshrequest/**
+    - pkg/data/management/bootstrap_password*
+    - pkg/data/management/ensure_admin_user*
+    - pkg/data/management/resetpassword*
+    - pkg/data/management/githubapp_refresh_users*
+    - pkg/data/management/user_cleanup*
+
+- component: projects-namespaces
+  paths:
+    - pkg/project/**
+    - pkg/namespace/**
+    - pkg/resourcequota/**
+    - pkg/controllers/namespace/**
+    - pkg/controllers/managementuser/resourcequota/**
+    - pkg/controllers/managementuser/networkpolicy/**
+    - pkg/controllers/managementuser/nsserviceaccount/**
+    - pkg/controllers/managementuser/secret/**
+    - pkg/controllers/managementagent/nslabels/**
+    - pkg/controllers/managementagent/nsserviceaccount/**
+    - pkg/api/steve/projects/**
+    - pkg/api/norman/customization/namespace/**
+    - pkg/api/norman/customization/project/**
+    - pkg/api/norman/customization/globalnamespaceaccess/**
+    - pkg/api/norman/store/namespace/**
+    - pkg/api/norman/store/projectsetter/**
+    - pkg/data/management/global_namespace*
+    - pkg/data/dashboard/namespace.go
+
+- component: settings-features
+  paths:
+    - pkg/settings/**
+    - pkg/features/**
+    - pkg/buildconfig/**
+    - pkg/controllers/dashboardapi/settings/**
+    - pkg/controllers/dashboardapi/feature/**
+    - pkg/controllers/management/settings/**
+    - pkg/controllers/management/feature/**
+    - pkg/controllers/dashboard/apiservice/setting.go
+    - pkg/api/steve/settings/**
+    - pkg/api/norman/customization/setting/**
+    - pkg/api/norman/customization/feature/**
+    - pkg/api/norman/store/setting/**
+    - pkg/api/norman/store/feature/**
+    - pkg/data/dashboard/setting.go
+
+- component: ui
+  paths:
+    - pkg/ui/**
+    - pkg/controllers/dashboard/plugin/**
+    - pkg/api/steve/navlinks/**
+    - pkg/api/steve/userpreferences/**
+    - pkg/api/norman/store/preference/**
+
+- component: apps-charts
+  paths:
+    - pkg/catalogv2/**
+    - pkg/helm/**
+    - pkg/managedcharts/**
+    - pkg/git/**
+    - pkg/controllers/dashboard/chart/**
+    - pkg/controllers/dashboard/helm/**
+    - pkg/controllers/dashboard/systemcharts/**
+    - pkg/controllers/provisioningv2/managedchart/**
+    - pkg/api/steve/catalog/**
+    - pkg/api/norman/customization/oci/**
+    - pkg/data/dashboard/repo.go
+
+- component: k8s-proxy
+  paths:
+    - pkg/k8sproxy/**
+    - pkg/clusterrouter/**
+    - pkg/httpproxy/**
+    - pkg/dialer/**
+    - pkg/tunnelserver/**
+    - pkg/peermanager/**
+    - pkg/kubectl/**
+    - pkg/api/steve/proxy/**
+    - pkg/controllers/managementapi/whitelistproxy/**
+    - pkg/multiclustermanager/whitelist/**
+
+- component: cluster-agent
+  paths:
+    - cmd/agent/**
+    - pkg/agent/**
+    - pkg/systemtemplate/**
+    - pkg/clustermanager/**
+    - pkg/controllers/management/clusterdeploy/**
+    - pkg/controllers/management/agentupgrade/**
+    - pkg/controllers/management/clusterconnected/**
+    - pkg/controllers/management/usercontrollers/**
+    - pkg/controllers/managementuser/healthsyncer/**
+    - pkg/controllers/managementuser/windows/**
+    - pkg/controllers/dashboard/clusterregistrationtoken/**
+    - pkg/controllers/dashboard/mcmagent/**
+    - pkg/api/steve/clusterregistrationtoken/**
+    - pkg/api/norman/customization/clusterregistrationtokens/**
+    - pkg/cluster/agent_customization*
+
+- component: provisioning
+  paths:
+    - pkg/capr/**
+    - pkg/controllers/capr/**
+    - pkg/controllers/provisioningv2/**
+    - pkg/provisioningv2/**
+    - pkg/cluster/**
+    - pkg/node/**
+    - pkg/clusterprovisioninglogger/**
+    - pkg/controllers/management/cluster/**
+    - pkg/controllers/management/clusterprovisioner/**
+    - pkg/controllers/management/clustergc/**
+    - pkg/controllers/management/clusterstats/**
+    - pkg/controllers/management/clusterstatus/**
+    - pkg/controllers/management/clusterconfigcopier/**
+    - pkg/controllers/management/cloudcredential/**
+    - pkg/controllers/management/imported/**
+    - pkg/controllers/management/importedclusterversionmanagement/**
+    - pkg/controllers/managementuser/nodesyncer/**
+    - pkg/controllers/managementuser/rkecontrolplanecondition/**
+    - pkg/controllers/dashboard/clusterindex/**
+    - pkg/controllers/dashboard/kubernetesprovider/**
+    - pkg/api/steve/clusters/**
+    - pkg/api/steve/machine/**
+    - pkg/api/norman/customization/cluster/**
+    - pkg/api/norman/customization/node/**
+    - pkg/api/norman/customization/cred/**
+    - pkg/api/norman/store/cluster/**
+    - pkg/api/norman/store/node/**
+    - pkg/data/management/podadmissionconfigurationtemplate_data*
+    - pkg/data/dashboard/cluster_data*
+    - tests/v2prov/**
+
+- component: steve-api
+  paths:
+    - pkg/api/steve/**
+    - pkg/api/scheme/**
+    - pkg/ext/**
+    - pkg/controllers/dashboard/apiservice/**
+    - pkg/controllers/dashboardapi/**
+
+- component: norman-api
+  paths:
+    - pkg/api/norman/**
+    - pkg/schemas/**
+    - pkg/types/**
+    - pkg/client/**
+    - pkg/controllers/managementapi/**
+    - pkg/controllers/managementlegacy/**
+    - pkg/controllers/managementuserlegacy/**
+    - pkg/controllers/managementagent/**
+
+- component: build-release
+  paths:
+    - .github/**
+    - scripts/**
+    - package/**
+    - dev-scripts/**
+    - gotools/**
+    - hack/**
+    - updatecli/**
+    - chart/**
+    - pkg/codegen/**
+    - pkg/version/**
+    - pkg/image/**
+    - "Dockerfile*"
+    - build.yaml
+    - Makefile
+    - make.bat
+    - generate.go
+    - .golangci.json
+    - .gitignore
+    - .gitattributes
+    - .dockerignore
