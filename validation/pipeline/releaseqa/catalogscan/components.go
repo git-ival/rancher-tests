@@ -14,8 +14,11 @@ var componentIDs = []string{
 	"node-drivers", "fleet", "apps-charts", "cluster-agent", "steve-api",
 	"norman-api", "k8s-proxy", "projects-namespaces", "monitoring-observability",
 	"certificates", "settings-features", "ui", "scc", "api-types", "upgrade",
-	"integrations", "build-release", "unclassified",
+	"integrations", "build-release", "unclassified", "upstream-tests",
 }
+
+// upstreamTests is for rancher/rancher's own tests/** dir; no rancher/tests test maps to it.
+const upstreamTests = "upstream-tests"
 
 type componentMap struct {
 	Dirs    map[string]string `json:"dirs"`

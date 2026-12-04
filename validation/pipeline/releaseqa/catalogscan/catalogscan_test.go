@@ -236,6 +236,7 @@ func TestRunDeterministic(t *testing.T) {
 		assert.Contains(t, catalog, `"created_at": "1970-01-01T00:00:00Z"`)
 		assert.Contains(t, catalog, `"schema": "catalog/v1"`)
 		assert.Contains(t, links, `"schema": "links/v1"`)
+		assert.NotContains(t, links, "upstream-tests", "not a rancher/tests component")
 		assert.Contains(t, catalog, `"owners": [
         "@org/methods"
       ]`)

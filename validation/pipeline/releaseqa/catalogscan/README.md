@@ -56,7 +56,8 @@ SOURCE_DATE_EPOCH=0 go run ./validation/pipeline/releaseqa/catalogscan --root . 
   - `tests_without_component`
   - `tests_without_qase_id`: tests with no Qase ID. Without `--qase-cases`,
     a schema entry also counts as a Qase link.
-  - `components_without_tests`
+  - `components_without_tests`, except `upstream-tests` (rancher/rancher's own
+    `tests/**` dir, which no rancher/tests test maps to)
   - `schema_entries_without_test`: automated schema cases that match no test
 - `orphans.md`: summary counts and the orphan lists, with tests grouped by dir.
   With `--qase-cases` it also lists the automated Qase cases (`automation` 2)

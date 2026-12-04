@@ -147,7 +147,7 @@ func run(root, outDir, mapPath, qasePath string) error {
 		}
 	}
 	for _, c := range componentIDs {
-		if !used[c] {
+		if !used[c] && c != upstreamTests {
 			orphans.ComponentsWithoutTests = append(orphans.ComponentsWithoutTests, c)
 		}
 	}
