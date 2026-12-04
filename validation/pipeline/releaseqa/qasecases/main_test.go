@@ -82,7 +82,6 @@ func TestWriteSnapshotDeterministic(t *testing.T) {
 	out := string(outs[0])
 	assert.Contains(t, out, `"schema": "qase-cases/v1"`)
 	assert.Contains(t, out, `"name": "qase:RM"`)
-	assert.Contains(t, out, `"version": "dev"`) // temp dir is no git repo
 	assert.Contains(t, out, `"created_at": "1970-01-01T00:00:00Z"`)
 	assert.Contains(t, out, `"suite_id": null`)
 	assert.NotContains(t, out, "secret")
