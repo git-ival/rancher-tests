@@ -1,0 +1,7 @@
+dirs:
+  validation/rbac: rbac
+  validation/rbac/nested: auth
+imports:
+  github.com/rancher/tests/actions/rbac: rbac
+  example.com/fixture/actions: unclassified
+  example.com/fixture/actions/projects: projects-namespaces

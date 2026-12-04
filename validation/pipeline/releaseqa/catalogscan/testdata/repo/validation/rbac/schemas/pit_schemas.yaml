@@ -1,0 +1,15 @@
+- projects: [RANCHERINT]
+  suite: RBAC
+  cases:
+  - title: "Create role"
+    automation: 2
+    custom_field:
+      "15": "TestCreateRole"
+  - title: "Sub case"
+    automation: 2
+    custom_field:
+      "15": "Sub_Case"
+  - title: "TestGone"
+    automation: 2
+  - title: "Manual thing"
+    automation: 0
