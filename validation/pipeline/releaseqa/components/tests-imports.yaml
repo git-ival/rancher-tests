@@ -4,8 +4,10 @@
 #       applies, so a nested entry overrides its parent.
 # imports: import path prefix -> component. Each import of a test's file uses
 #          its longest matching prefix. Generic setup packages (clients,
-#          session, actions/provisioning, actions/clusters, ...) are left out on
-#          purpose: nearly every test imports them.
+#          session, actions/provisioning, actions/clusters, actions/projects,
+#          actions/kubeapi/projects, the kubeapi settings and features
+#          helpers, ...) are left out on purpose: tests across unrelated dirs
+#          import them to set up, not to exercise that area.
 # Prefixes match whole path segments.
 
 dirs:
@@ -59,9 +61,6 @@ imports:
   github.com/rancher/tests/actions/kubeapi/rbac: rbac
   github.com/rancher/shepherd/extensions/kubeapi/rbac: rbac
 
-  github.com/rancher/tests/actions/projects: projects-namespaces
-  github.com/rancher/tests/actions/kubeapi/projects: projects-namespaces
-
   github.com/rancher/tests/actions/etcdsnapshot: etcd-snapshot
   github.com/rancher/tests/validation/snapshot: etcd-snapshot
   github.com/rancher/shepherd/extensions/etcdsnapshot: etcd-snapshot
@@ -97,10 +96,7 @@ imports:
   github.com/rancher/tests/interoperability/observability: monitoring-observability
 
   github.com/rancher/tests/actions/features: settings-features
-  github.com/rancher/tests/actions/kubeapi/settings: settings-features
   github.com/rancher/shepherd/extensions/settings: settings-features
-  github.com/rancher/shepherd/extensions/kubeapi/settings: settings-features
-  github.com/rancher/shepherd/extensions/kubeapi/features: settings-features
 
   github.com/rancher/tests/actions/uiplugins: ui
 
