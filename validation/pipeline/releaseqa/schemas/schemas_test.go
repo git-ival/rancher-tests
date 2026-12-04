@@ -51,6 +51,15 @@ func mutate(t *testing.T, file string, f func(map[string]any)) []byte {
 	return out
 }
 
+func TestMergeCommitWithoutPatchID(t *testing.T) {
+	b := mutate(t, "diff-facts.json", func(m map[string]any) {
+		m["commits"].([]any)[0].(map[string]any)["patch_id"] = nil
+	})
+	if _, err := Validate(b); err != nil {
+		t.Errorf("null patch_id should be valid: %v", err)
+	}
+}
+
 func TestInvalidArtifacts(t *testing.T) {
 	prov := func(m map[string]any) map[string]any { return m["provenance"].(map[string]any) }
 	firstTest := func(m map[string]any) map[string]any { return m["tests"].([]any)[0].(map[string]any) }
