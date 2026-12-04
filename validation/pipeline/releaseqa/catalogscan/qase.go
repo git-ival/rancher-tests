@@ -1,12 +1,15 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
+	"sort"
 	"strings"
+	"unicode"
 
 	"sigs.k8s.io/yaml"
 )
@@ -115,4 +118,116 @@ func matchSchemas(tests []Test, entries []schemaEntry) (map[string]bool, []strin
 		}
 	}
 	return matched, sortedKeys(unmatched)
+}
+
+// qaseSnapshot is the part of a qase-cases/v1 file (see ../qasecases) that
+// catalog-scan reads.
+type qaseSnapshot struct {
+	Provenance struct {
+		Schema string `json:"schema"`
+	} `json:"provenance"`
+	Cases []qaseCase `json:"cases"`
+}
+
+type qaseCase struct {
+	ID                 int    `json:"id"`
+	Title              string `json:"title"`
+	AutomationTestName string `json:"automation_test_name"`
+	Automation         int    `json:"automation"`
+}
+
+// name is the key reporter-v2 looks the case up by.
+func (c qaseCase) name() string {
+	if c.AutomationTestName != "" {
+		return c.AutomationTestName
+	}
+	return c.Title
+}
+
+func parseQaseSnapshot(data []byte) (qaseSnapshot, error) {
+	var s qaseSnapshot
+	if err := json.Unmarshal(data, &s); err != nil {
+		return s, err
+	}
+	if s.Provenance.Schema != "qase-cases/v1" {
+		return s, fmt.Errorf("provenance.schema is %q, want qase-cases/v1", s.Provenance.Schema)
+	}
+	return s, nil
+}
+
+// matchQase fills each test's QaseIDs the way reporter-v2 links go test
+// results to cases, and returns the automated cases no test links to
+// ("<id>: <name>", by id).
+//
+// reporter-v2 keys each case by its AutomationTestName, or its title when that
+// is empty, and looks results up by the last segment of the go test name. It
+// drops top-level test names, so a plain test only reports its subtests. It
+// only uploads when a schema file under the test's package dir has a case with
+// that name. A test reports:
+//   - its method name, when it is a suite method (TestRunner/TestMethod),
+//   - each string literal in its body, rewritten like go test rewrites subtest
+//     names (spaces to "_"), for t.Run and s.Run subtests.
+//
+// Unlike reporter-v2, which keeps one case per name, every case with the name is linked.
+func matchQase(tests []Test, entries []schemaEntry, snap qaseSnapshot) []string {
+	casesByName := map[string][]int{}
+	for _, c := range snap.Cases {
+		casesByName[c.name()] = append(casesByName[c.name()], c.ID)
+	}
+	schemaDirs := map[string][]string{}
+	for _, e := range entries {
+		for _, n := range e.names {
+			schemaDirs[n] = append(schemaDirs[n], e.dir)
+		}
+	}
+	hasSchema := func(dir, name string) bool {
+		for _, d := range schemaDirs[name] {
+			if d == dir || strings.HasPrefix(d, dir+"/") {
+				return true
+			}
+		}
+		return false
+	}
+
+	linked := map[int]bool{}
+	for i := range tests {
+		t := &tests[i]
+		names := []string{}
+		if t.Runner != t.Name {
+			names = append(names, t.Name)
+		}
+		for lit := range t.literals {
+			names = append(names, strings.Map(func(r rune) rune {
+				if unicode.IsSpace(r) {
+					return '_'
+				}
+				return r
+			}, lit))
+		}
+		ids := map[int]bool{}
+		for _, n := range names {
+			if !hasSchema(t.Dir, n) {
+				continue
+			}
+			for _, id := range casesByName[n] {
+				ids[id] = true
+				linked[id] = true
+			}
+		}
+		t.QaseIDs = []int{}
+		for id := range ids {
+			t.QaseIDs = append(t.QaseIDs, id)
+		}
+		sort.Ints(t.QaseIDs)
+	}
+
+	cases := append(snap.Cases[:0:0], snap.Cases...)
+	sort.Slice(cases, func(i, j int) bool { return cases[i].ID < cases[j].ID })
+	unlinked := []string{}
+	for _, c := range cases {
+		if c.Automation == 2 && !linked[c.ID] {
+			unlinked = append(unlinked, fmt.Sprintf("%d: %s", c.ID, c.name()))
+		}
+	}
+	return unlinked
 }

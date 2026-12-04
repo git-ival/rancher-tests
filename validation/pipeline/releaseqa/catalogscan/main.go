@@ -67,6 +67,7 @@ func main() {
 	root := flag.String("root", ".", "rancher/tests checkout to scan")
 	outDir := flag.String("out-dir", "", "directory for catalog.json, links.json and orphans.md")
 	mapPath := flag.String("component-map", "", "component map YAML (default <root>/"+defaultComponentMap+")")
+	qasePath := flag.String("qase-cases", "", "qase-cases/v1 snapshot; fills qase_ids (see ../qasecases)")
 	flag.Parse()
 	if *outDir == "" {
 		fmt.Fprintln(os.Stderr, "catalog-scan: --out-dir is required")
@@ -75,13 +76,15 @@ func main() {
 	if *mapPath == "" {
 		*mapPath = filepath.Join(*root, defaultComponentMap)
 	}
-	if err := run(*root, *outDir, *mapPath); err != nil {
+	if err := run(*root, *outDir, *mapPath, *qasePath); err != nil {
 		fmt.Fprintln(os.Stderr, "catalog-scan:", err)
 		os.Exit(1)
 	}
 }
 
-func run(root, outDir, mapPath string) error {
+// run writes the outputs. qasePath may be "": qase_ids then stay empty and a
+// schema entry counts as the Qase link.
+func run(root, outDir, mapPath, qasePath string) error {
 	mapData, err := os.ReadFile(mapPath)
 	if err != nil {
 		return err
@@ -110,6 +113,19 @@ func run(root, outDir, mapPath string) error {
 	}
 	links := linkTests(tests, cmap)
 	withQase, unmatchedEntries := matchSchemas(tests, entries)
+	var qaseData []byte
+	var unlinkedCases []string // nil without a snapshot
+	if qasePath != "" {
+		if qaseData, err = os.ReadFile(qasePath); err != nil {
+			return err
+		}
+		snap, err := parseQaseSnapshot(qaseData)
+		if err != nil {
+			return fmt.Errorf("%s: %w", qasePath, err)
+		}
+		unlinkedCases = matchQase(tests, entries, snap)
+		withQase = map[string]bool{}
+	}
 
 	orphans := Orphans{
 		TestsWithoutComponent:    []string{},
@@ -125,8 +141,7 @@ func run(root, outDir, mapPath string) error {
 		if len(t.Components) == 0 {
 			orphans.TestsWithoutComponent = append(orphans.TestsWithoutComponent, t.ID)
 		}
-		// shortcut: qase_ids is never filled because the repo holds no numeric
-		// Qase IDs; a schema entry counts as the Qase link until IDs are resolved.
+		// Without a snapshot the repo holds no numeric Qase IDs, so a schema entry counts as the link.
 		if len(t.QaseIDs) == 0 && !withQase[t.ID] {
 			orphans.TestsWithoutQaseID = append(orphans.TestsWithoutQaseID, t.ID)
 		}
@@ -141,6 +156,9 @@ func run(root, outDir, mapPath string) error {
 	inputs := []Input{{Name: filepath.Base(mapPath), SHA256: sha256Hex(mapData)}}
 	if ownersData != nil {
 		inputs = append(inputs, Input{Name: "CODEOWNERS", SHA256: sha256Hex(ownersData)})
+	}
+	if qaseData != nil {
+		inputs = append(inputs, Input{Name: "qase-cases.json", SHA256: sha256Hex(qaseData)})
 	}
 	sort.Slice(inputs, func(i, j int) bool { return inputs[i].Name < inputs[j].Name })
 	prov, err := provenance(root, inputs)
@@ -159,7 +177,7 @@ func run(root, outDir, mapPath string) error {
 	if err := writeJSON(filepath.Join(outDir, "links.json"), Links{Provenance: prov, Links: links, Orphans: orphans}); err != nil {
 		return err
 	}
-	md := orphansMarkdown(prov.Sources[0], tests, len(tests)-len(orphans.TestsWithoutQaseID), orphans)
+	md := orphansMarkdown(prov.Sources[0], tests, len(tests)-len(orphans.TestsWithoutQaseID), orphans, unlinkedCases)
 	return os.WriteFile(filepath.Join(outDir, "orphans.md"), md, 0o644)
 }
 
@@ -211,7 +229,8 @@ func writeJSON(p string, v any) error {
 	return os.WriteFile(p, append(data, '\n'), 0o644)
 }
 
-func orphansMarkdown(src Source, tests []Test, withQase int, o Orphans) []byte {
+// orphansMarkdown lists unlinkedCases only when it is not nil (a snapshot was given).
+func orphansMarkdown(src Source, tests []Test, withQase int, o Orphans, unlinkedCases []string) []byte {
 	suites := 0
 	for _, t := range tests {
 		if t.Suite != "" {
@@ -230,7 +249,11 @@ func orphansMarkdown(src Source, tests []Test, withQase int, o Orphans) []byte {
 	fmt.Fprintf(&b, "# catalog-scan orphans\n\nSource: %s %s (%s)\n\n", src.Repo, src.SHA, src.Ref)
 	fmt.Fprintf(&b, "- tests: %d (suite methods %d, plain %d)\n", n, suites, n-suites)
 	fmt.Fprintf(&b, "- with component: %d (%s)\n", n-len(o.TestsWithoutComponent), pct(n-len(o.TestsWithoutComponent)))
-	fmt.Fprintf(&b, "- with Qase schema entry: %d (%s)\n", withQase, pct(withQase))
+	link := "Qase schema entry"
+	if unlinkedCases != nil {
+		link = "Qase ID"
+	}
+	fmt.Fprintf(&b, "- with %s: %d (%s)\n", link, withQase, pct(withQase))
 
 	section := func(title string, ids []string) {
 		fmt.Fprintf(&b, "\n## %s (%d)\n\n", title, len(ids))
@@ -257,6 +280,9 @@ func orphansMarkdown(src Source, tests []Test, withQase int, o Orphans) []byte {
 	}
 	list("Components without tests", o.ComponentsWithoutTests)
 	list("Schema entries without test", o.SchemaEntriesWithoutTest)
+	if unlinkedCases != nil {
+		list("Qase automated cases without test", unlinkedCases)
+	}
 	return b.Bytes()
 }
 
