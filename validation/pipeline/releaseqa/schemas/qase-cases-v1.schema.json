@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rancher/tests/validation/pipeline/releaseqa/schemas/qase-cases-v1.schema.json",
+  "title": "qase-cases/v1: snapshot of the cases in one Qase project (produced by qase-cases or the Qase MCP)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["provenance", "project", "cases"],
+  "properties": {
+    "provenance": {"$ref": "common.schema.json#/$defs/provenance", "properties": {"schema": {"const": "qase-cases/v1"}}},
+    "project": {"type": "string", "pattern": "^[A-Z0-9_]{2,10}$", "description": "Qase project code"},
+    "cases": {
+      "type": "array",
+      "description": "sorted by id",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "automation_test_name", "automation", "suite_id"],
+        "properties": {
+          "id": {"type": "integer", "minimum": 1},
+          "title": {"type": "string"},
+          "automation_test_name": {"type": "string", "description": "custom field 15 (AutomationTestName), empty when unset"},
+          "automation": {"type": "integer", "enum": [0, 1, 2], "description": "0 manual, 1 to be automated, 2 automated"},
+          "suite_id": {"type": ["integer", "null"], "minimum": 1}
+        }
+      }
+    }
+  }
+}
