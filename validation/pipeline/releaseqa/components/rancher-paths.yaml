@@ -3,6 +3,12 @@
 # Globs: "**" spans directories, "*" and "?" match within one path segment.
 # Seeded from the rancher/rancher v2.14.x tree. Keep specific entries above broad ones.
 
+# rancher/rancher's own integration tests. Not product code: coverage ignores this component and
+# unclassified_lines_pct leaves it out.
+- component: upstream-tests
+  paths:
+    - tests/**
+
 # Dependency files first so nested go.mod/go.sum under pkg/apis or pkg/client are not api-types.
 - component: build-release
   paths:
@@ -97,6 +103,8 @@
     - pkg/controllers/management/k3sbasedupgrade/**
     - pkg/controllers/management/secretmigrator/**
     - pkg/rancher/migrations*
+    # The Helm chart installs and upgrades Rancher itself.
+    - chart/**
 
 - component: monitoring-observability
   paths:
@@ -282,7 +290,6 @@
     - pkg/api/norman/store/node/**
     - pkg/data/management/podadmissionconfigurationtemplate_data*
     - pkg/data/dashboard/cluster_data*
-    - tests/v2prov/**
 
 - component: steve-api
   paths:
@@ -312,7 +319,6 @@
     - gotools/**
     - hack/**
     - updatecli/**
-    - chart/**
     - pkg/codegen/**
     - pkg/version/**
     - pkg/image/**

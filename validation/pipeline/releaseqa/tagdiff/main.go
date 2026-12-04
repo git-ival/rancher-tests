@@ -307,7 +307,7 @@ func summarize(f *Facts) {
 		}
 		f.Summary.Additions += file.Additions
 		f.Summary.Deletions += file.Deletions
-		if !file.Generated {
+		if !file.Generated && file.Component != "upstream-tests" {
 			if file.Component == "unclassified" {
 				unclassified += file.Additions + file.Deletions
 			} else {

@@ -59,7 +59,8 @@ Top level: `provenance`, `repo`, `base`, `head`, `commits`, `files`, `symbols`, 
     - `*_VERSION=`/`*_TAG=` literals in `scripts/package-env`.
 - `components`: per-component file and line totals, plus the union of `high_signal` tags, sorted by id.
 - `summary.unclassified_lines_pct`: the share of changed lines (additions + deletions) in
-  non-generated files whose component is `unclassified`. It is rounded to two decimals.
+  non-generated files whose component is `unclassified`. Generated files and `upstream-tests`
+  (rancher/rancher's own `tests/**`) are left out of both sides. It is rounded to two decimals.
 
 ## Component map
 

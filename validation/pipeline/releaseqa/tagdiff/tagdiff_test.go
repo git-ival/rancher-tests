@@ -198,6 +198,9 @@ func TestRancherPathsMapLoads(t *testing.T) {
 		"pkg/controllers/management/eks/eks_cluster_handler.go": "hosted-providers",
 		"pkg/api/steve/proxy/proxy.go":                          "k8s-proxy",
 		"pkg/api/steve/aggregation/x.go":                        "steve-api",
+		"tests/v2prov/tests/cluster_test.go":                    "upstream-tests",
+		"tests/go.mod":                                          "upstream-tests",
+		"chart/values.yaml":                                     "upgrade",
 	} {
 		assert.Equal(t, want, classify(rules, path), path)
 	}

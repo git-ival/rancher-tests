@@ -32,7 +32,7 @@ var componentIDs = []string{
 	"auth", "rbac", "provisioning", "etcd-snapshot", "hosted-providers", "kdm", "node-drivers", "fleet",
 	"apps-charts", "cluster-agent", "steve-api", "norman-api", "k8s-proxy", "projects-namespaces",
 	"monitoring-observability", "certificates", "settings-features", "ui", "scc", "api-types", "upgrade",
-	"integrations", "build-release", "unclassified",
+	"integrations", "build-release", "upstream-tests", "unclassified",
 }
 
 // globRegexp compiles a path glob: ** spans directories, * and ? stay within one segment.
