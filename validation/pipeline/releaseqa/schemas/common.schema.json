@@ -6,12 +6,12 @@
     "sha": {"type": "string", "pattern": "^[0-9a-f]{7,64}$"},
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "component": {
-      "description": "Component IDs, v1. Add new IDs here first; every artifact that names a component validates against this list.",
+      "description": "Component IDs, v1. Add new IDs here first; every artifact that names a component validates against this list. upstream-tests is rancher/rancher tests/**: not product code, ignored by coverage.",
       "enum": [
         "auth", "rbac", "provisioning", "etcd-snapshot", "hosted-providers", "kdm", "node-drivers", "fleet",
         "apps-charts", "cluster-agent", "steve-api", "norman-api", "k8s-proxy", "projects-namespaces",
         "monitoring-observability", "certificates", "settings-features", "ui", "scc", "api-types", "upgrade",
-        "integrations", "build-release", "unclassified"
+        "integrations", "build-release", "upstream-tests", "unclassified"
       ]
     },
     "provenance": {
