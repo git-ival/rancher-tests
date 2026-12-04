@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rancher/tests/validation/pipeline/releaseqa/schemas/links-v1.schema.json",
+  "title": "links/v1: factual test-to-component links and orphan report (produced by catalog-scan)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["provenance", "links", "orphans"],
+  "properties": {
+    "provenance": {"$ref": "common.schema.json#/$defs/provenance", "properties": {"schema": {"const": "links/v1"}}},
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["test_id", "component", "rule"],
+        "properties": {
+          "test_id": {"type": "string"},
+          "component": {"$ref": "common.schema.json#/$defs/component"},
+          "rule": {"type": "string", "pattern": "^(import|dir):.+"}
+        }
+      }
+    },
+    "orphans": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tests_without_component", "tests_without_qase_id", "components_without_tests", "schema_entries_without_test"],
+      "properties": {
+        "tests_without_component": {"type": "array", "items": {"type": "string"}},
+        "tests_without_qase_id": {"type": "array", "items": {"type": "string"}},
+        "components_without_tests": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/component"}},
+        "schema_entries_without_test": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

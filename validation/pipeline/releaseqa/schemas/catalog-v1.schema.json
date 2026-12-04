@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rancher/tests/validation/pipeline/releaseqa/schemas/catalog-v1.schema.json",
+  "title": "catalog/v1: every Go test in rancher/tests (produced by catalog-scan)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["provenance", "tests"],
+  "properties": {
+    "provenance": {"$ref": "common.schema.json#/$defs/provenance", "properties": {"schema": {"const": "catalog/v1"}}},
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "dir", "package", "file", "line", "runner", "suite", "name", "build_constraint", "build_tags", "qase_ids", "owners", "components"],
+        "properties": {
+          "id": {"type": "string", "description": "<dir>/<runner> or <dir>/<runner>/<method>; maps to go test -run and JUnit names"},
+          "dir": {"type": "string"},
+          "package": {"type": "string"},
+          "file": {"type": "string"},
+          "line": {"type": "integer", "minimum": 1},
+          "runner": {"type": "string", "pattern": "^Test"},
+          "suite": {"type": "string", "description": "testify suite type, empty for plain tests"},
+          "name": {"type": "string", "pattern": "^Test"},
+          "build_constraint": {"type": "string"},
+          "build_tags": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "qase_ids": {"type": "array", "items": {"type": "integer", "minimum": 1}, "uniqueItems": true},
+          "owners": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "components": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/component"}, "uniqueItems": true}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# validation/.gitignore ignores *.json; these schemas and fixtures are source files.
+!schemas/*.schema.json
+!schemas/testdata/*.json

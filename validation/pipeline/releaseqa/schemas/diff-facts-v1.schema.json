@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rancher/tests/validation/pipeline/releaseqa/schemas/diff-facts-v1.schema.json",
+  "title": "diff-facts/v1: factual changes between two rancher/rancher tags (produced by tag-diff)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["provenance", "repo", "base", "head", "commits", "files", "symbols", "dependencies", "components", "summary"],
+  "$defs": {
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "sha"],
+      "properties": {"ref": {"type": "string", "minLength": 1}, "sha": {"$ref": "common.schema.json#/$defs/sha"}}
+    },
+    "high_signal": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"enum": ["api_type", "crd", "feature_flag", "setting", "rbac_default", "dependency", "build_pin", "chart"]}
+    }
+  },
+  "properties": {
+    "provenance": {"$ref": "common.schema.json#/$defs/provenance", "properties": {"schema": {"const": "diff-facts/v1"}}},
+    "repo": {"type": "string"},
+    "base": {"$ref": "#/$defs/ref"},
+    "head": {"$ref": "#/$defs/ref"},
+    "commits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sha", "subject", "author", "date", "pr", "patch_id", "duplicate_of"],
+        "properties": {
+          "sha": {"$ref": "common.schema.json#/$defs/sha"},
+          "subject": {"type": "string"},
+          "author": {"type": "string"},
+          "date": {"type": "string", "format": "date-time"},
+          "pr": {"type": ["integer", "null"], "minimum": 1},
+          "patch_id": {"type": ["string", "null"], "description": "git patch-id --stable; null for merge and empty commits"},
+          "duplicate_of": {"oneOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/sha"}]}
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "old_path", "status", "additions", "deletions", "binary", "generated", "component", "high_signal", "commits"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "old_path": {"type": "string"},
+          "status": {"enum": ["added", "modified", "deleted", "renamed"]},
+          "additions": {"type": "integer", "minimum": 0},
+          "deletions": {"type": "integer", "minimum": 0},
+          "binary": {"type": "boolean"},
+          "generated": {"type": "boolean"},
+          "component": {"$ref": "common.schema.json#/$defs/component"},
+          "high_signal": {"$ref": "#/$defs/high_signal"},
+          "commits": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/sha"}}
+        }
+      }
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "package", "kind", "receiver", "name", "change", "component"],
+        "properties": {
+          "file": {"type": "string"},
+          "package": {"type": "string"},
+          "kind": {"enum": ["func", "method", "type", "var", "const"]},
+          "receiver": {"type": "string"},
+          "name": {"type": "string", "minLength": 1},
+          "change": {"enum": ["added", "removed", "modified"]},
+          "component": {"$ref": "common.schema.json#/$defs/component"}
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["module", "old", "new", "change"],
+        "properties": {
+          "module": {"type": "string", "minLength": 1},
+          "old": {"type": "string"},
+          "new": {"type": "string"},
+          "change": {"enum": ["added", "removed", "bumped"]}
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "files", "additions", "deletions", "high_signal"],
+        "properties": {
+          "id": {"$ref": "common.schema.json#/$defs/component"},
+          "files": {"type": "integer", "minimum": 0},
+          "additions": {"type": "integer", "minimum": 0},
+          "deletions": {"type": "integer", "minimum": 0},
+          "high_signal": {"$ref": "#/$defs/high_signal"}
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commits", "files", "additions", "deletions", "unclassified_lines_pct"],
+      "properties": {
+        "commits": {"type": "integer", "minimum": 0},
+        "files": {"type": "integer", "minimum": 0},
+        "additions": {"type": "integer", "minimum": 0},
+        "deletions": {"type": "integer", "minimum": 0},
+        "unclassified_lines_pct": {"type": "number", "minimum": 0, "maximum": 100}
+      }
+    }
+  }
+}

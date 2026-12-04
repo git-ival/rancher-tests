@@ -1,0 +1,7 @@
+{"provenance": {"schema": "diff-facts/v1", "producer": {"name": "test", "version": "dev"}, "sources": [{"repo": "rancher/tests", "ref": "main", "sha": "21e732cb"}], "inputs": [{"name": "map.yaml", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}], "model": null, "created_at": "1970-01-01T00:00:00Z"}, "repo": "rancher/rancher", "base": {"ref": "v2.14.7-rc1", "sha": "a540000ff8"}, "head": {"ref": "v2.14.7", "sha": "b540000ff8"},
+ "commits": [{"sha": "c540000ff8", "subject": "fix role sync (#12)", "author": "dev", "date": "2026-11-01T10:00:00Z", "pr": 12, "patch_id": "abc", "duplicate_of": null}],
+ "files": [{"path": "pkg/rbac/sync.go", "old_path": "", "status": "modified", "additions": 3, "deletions": 1, "binary": false, "generated": false, "component": "rbac", "high_signal": [], "commits": ["c540000ff8"]}],
+ "symbols": [{"file": "pkg/rbac/sync.go", "package": "rbac", "kind": "func", "receiver": "", "name": "Sync", "change": "modified", "component": "rbac"}],
+ "dependencies": [{"module": "github.com/rancher/webhook", "old": "v0.1.0", "new": "v0.1.1", "change": "bumped"}],
+ "components": [{"id": "rbac", "files": 1, "additions": 3, "deletions": 1, "high_signal": []}],
+ "summary": {"commits": 1, "files": 1, "additions": 3, "deletions": 1, "unclassified_lines_pct": 0}}
