@@ -1,0 +1,116 @@
+# Maps rancher/tests code to release QA component IDs. Read by catalog-scan.
+#
+# dirs: test directory prefix -> component. Only the longest matching prefix
+#       applies, so a nested entry overrides its parent.
+# imports: import path prefix -> component. Each import of a test's file uses
+#          its longest matching prefix. Generic setup packages (clients,
+#          session, actions/provisioning, actions/clusters, ...) are left out on
+#          purpose: nearly every test imports them.
+# Prefixes match whole path segments.
+
+dirs:
+  validation/auth: auth
+  validation/certificates: certificates
+  validation/charts: apps-charts
+  validation/configmaps: steve-api
+  validation/deleting: provisioning
+  validation/encryptionkeyrotation: provisioning
+  validation/fleet: fleet
+  validation/harvester: integrations
+  validation/hostedtenant/rbac: rbac
+  validation/kdm: kdm
+  validation/longhorn: integrations
+  validation/neuvector: integrations
+  validation/nodescaling: provisioning
+  validation/nodescaling/hosted: hosted-providers
+  validation/observability: monitoring-observability
+  validation/pipeline: build-release
+  validation/postrelease: build-release
+  validation/prime/autoscaling: provisioning
+  validation/projects: projects-namespaces
+  validation/provisioning: provisioning
+  validation/provisioning/hosted: hosted-providers
+  validation/publicapi: api-types
+  validation/rbac: rbac
+  validation/remotedialerproxy: k8s-proxy
+  validation/schemas: api-types
+  validation/serviceaccounts: rbac
+  validation/snapshot: etcd-snapshot
+  validation/steve: steve-api
+  validation/upgrade: upgrade
+  validation/v2prov: provisioning
+  interoperability/charts: apps-charts
+  interoperability/fleet: fleet
+  interoperability/harvester: integrations
+  interoperability/longhorn: integrations
+  interoperability/observability: monitoring-observability
+  interoperability/vai: steve-api
+
+imports:
+  github.com/rancher/tests/actions/auth: auth
+  github.com/rancher/tests/actions/kubeapi/scim: auth
+  github.com/rancher/tests/actions/kubeapi/tokens: auth
+  github.com/rancher/tests/actions/tokens: auth
+  github.com/rancher/shepherd/clients/rancher/auth: auth
+  github.com/rancher/shepherd/extensions/auth: auth
+  github.com/rancher/shepherd/extensions/kubeapi/tokens: auth
+
+  github.com/rancher/tests/actions/rbac: rbac
+  github.com/rancher/tests/actions/kubeapi/rbac: rbac
+  github.com/rancher/shepherd/extensions/kubeapi/rbac: rbac
+
+  github.com/rancher/tests/actions/projects: projects-namespaces
+  github.com/rancher/tests/actions/kubeapi/projects: projects-namespaces
+
+  github.com/rancher/tests/actions/etcdsnapshot: etcd-snapshot
+  github.com/rancher/tests/validation/snapshot: etcd-snapshot
+  github.com/rancher/shepherd/extensions/etcdsnapshot: etcd-snapshot
+
+  github.com/rancher/tests/actions/certificates: certificates
+  github.com/rancher/tests/validation/certificates: certificates
+
+  github.com/rancher/tests/actions/clusters/hosted: hosted-providers
+  github.com/rancher/shepherd/extensions/clusters/aks: hosted-providers
+  github.com/rancher/shepherd/extensions/clusters/eks: hosted-providers
+  github.com/rancher/shepherd/extensions/clusters/gke: hosted-providers
+
+  github.com/rancher/tests/actions/kdm: kdm
+  github.com/rancher/tests/validation/kdm: kdm
+
+  github.com/rancher/shepherd/extensions/cloudcredentials: node-drivers
+
+  github.com/rancher/tests/actions/fleet: fleet
+  github.com/rancher/tests/interoperability/fleet: fleet
+  github.com/rancher/shepherd/extensions/fleet: fleet
+
+  github.com/rancher/tests/actions/charts: apps-charts
+  github.com/rancher/tests/interoperability/charts: apps-charts
+  github.com/rancher/shepherd/extensions/charts: apps-charts
+  github.com/rancher/shepherd/clients/rancher/catalog: apps-charts
+
+  github.com/rancher/shepherd/extensions/steve: steve-api
+  github.com/rancher/shepherd/extensions/vai: steve-api
+  github.com/rancher/tests/actions/kubeapi/watchlist: steve-api
+  github.com/rancher/tests/interoperability/vai: steve-api
+
+  github.com/rancher/tests/actions/monitoring: monitoring-observability
+  github.com/rancher/tests/interoperability/observability: monitoring-observability
+
+  github.com/rancher/tests/actions/features: settings-features
+  github.com/rancher/tests/actions/kubeapi/settings: settings-features
+  github.com/rancher/shepherd/extensions/settings: settings-features
+  github.com/rancher/shepherd/extensions/kubeapi/settings: settings-features
+  github.com/rancher/shepherd/extensions/kubeapi/features: settings-features
+
+  github.com/rancher/tests/actions/uiplugins: ui
+
+  github.com/rancher/shepherd/extensions/kubeapi/customresourcedefinitions: api-types
+
+  github.com/rancher/tests/actions/upgrade: upgrade
+  github.com/rancher/tests/validation/upgrade: upgrade
+
+  github.com/rancher/tests/actions/neuvector: integrations
+  github.com/rancher/tests/interoperability/harvester: integrations
+  github.com/rancher/tests/interoperability/longhorn: integrations
+  github.com/rancher/tests/actions/kubeapi/longhorn: integrations
+  github.com/rancher/shepherd/clients/harvester: integrations
